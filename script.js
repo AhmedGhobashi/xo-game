@@ -33,3 +33,66 @@ function updateScoreboard() {
   scoreOEl.textContent = scores.O;
   scoreDrawEl.textContent = scores.draw;
 }
+
+function checkWinner() {
+  for (const combo of WINNING_COMBINATIONS) {
+    const [a, b, c] = combo;
+    if (
+      boardState[a] &&
+      boardState[a] === boardState[b] &&
+      boardState[a] === boardState[c]
+    ) {
+      return { winner: boardState[a], combo };
+    }
+  }
+
+  if (!boardState.includes("")) {
+    return { winner: "draw", combo: [] };
+  }
+
+  return null;
+}
+
+function highlightWinningCells(combo) {
+  combo.forEach((index) => {
+    cells[index].classList.add("win");
+  });
+}
+
+function handleCellClick(event) {
+  const cell = event.currentTarget;
+  const index = Number(cell.dataset.index);
+
+  if (!isGameActive || boardState[index] !== "") {
+    return;
+  }
+
+  boardState[index] = currentPlayer;
+  cell.textContent = currentPlayer;
+  cell.classList.add(currentPlayer.toLowerCase());
+  cell.disabled = true;
+
+  const result = checkWinner();
+
+  if (result) {
+    isGameActive = false;
+
+    if (result.winner === "draw") {
+      scores.draw += 1;
+      statusText.textContent = "It's a draw!";
+    } else {
+      scores[result.winner] += 1;
+      statusText.textContent = `Player ${result.winner} wins!`;
+      highlightWinningCells(result.combo);
+    }
+
+    updateScoreboard();
+    cells.forEach((c) => {
+      c.disabled = true;
+    });
+    return;
+  }
+
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+  statusText.textContent = `Player ${currentPlayer}'s turn`;
+}
