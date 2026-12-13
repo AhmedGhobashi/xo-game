@@ -96,3 +96,29 @@ function handleCellClick(event) {
   currentPlayer = currentPlayer === "X" ? "O" : "X";
   statusText.textContent = `Player ${currentPlayer}'s turn`;
 }
+
+function restartRound() {
+  boardState = Array(9).fill("");
+  currentPlayer = "X";
+  isGameActive = true;
+  statusText.textContent = "Player X's turn";
+
+  cells.forEach((cell) => {
+    cell.textContent = "";
+    cell.disabled = false;
+    cell.classList.remove("x", "o", "win");
+  });
+}
+
+function resetScores() {
+  scores = { X: 0, O: 0, draw: 0 };
+  updateScoreboard();
+  restartRound();
+}
+
+cells.forEach((cell) => {
+  cell.addEventListener("click", handleCellClick);
+});
+
+restartBtn.addEventListener("click", restartRound);
+resetScoresBtn.addEventListener("click", resetScores);
